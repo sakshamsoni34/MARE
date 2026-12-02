@@ -40,7 +40,7 @@ import {
 } from 'lucide-react';
 import { useStore, Agent, FileSystemNode } from '@/store/useStore';
 import { useSession } from 'next-auth/react';
-import { API_BASE_URL, getAuthHeaders, syncConversationApi, syncFileApi } from '@/lib/api';
+import { getApiBaseUrl, getAuthHeaders, syncConversationApi, syncFileApi } from '@/lib/api';
 
 interface ChatInterfaceProps {
   agent: Agent;
@@ -647,7 +647,7 @@ export default function ChatInterface({ agent }: ChatInterfaceProps) {
 
             const hubSystemPrompt = (AGENT_CONFIGS[subAgent]?.description || 'You are a helpful AI.') + autoWorkflowPrompt + `\n\n[CONTEXT FROM PREVIOUS AGENTS]\n${accumulatedContext}\nPlease build upon the previous responses to accomplish the user's request.`;
             
-            const response = await fetch(`${API_BASE_URL}/api/agent`, {
+            const response = await fetch(`${getApiBaseUrl()}/api/agent`, {
               method: 'POST',
               headers: getAuthHeaders(),
               body: JSON.stringify({
@@ -700,7 +700,7 @@ export default function ChatInterface({ agent }: ChatInterfaceProps) {
          }
       } else {
 
-      const response = await fetch(`${API_BASE_URL}/api/agent`, {
+      const response = await fetch(`${getApiBaseUrl()}/api/agent`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({

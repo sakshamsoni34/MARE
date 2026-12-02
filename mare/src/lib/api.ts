@@ -1,4 +1,17 @@
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8555';
+export function getApiBaseUrl(): string {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '');
+  }
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host !== 'localhost' && host !== '127.0.0.1') {
+      return '';
+    }
+  }
+  return 'http://localhost:8555';
+}
+
+export const API_BASE_URL = getApiBaseUrl();
 
 let activeAuthToken = '';
 
@@ -26,9 +39,10 @@ export interface HydratedState {
 
 export async function fetchState(projectName?: string): Promise<HydratedState | null> {
   try {
+    const base = getApiBaseUrl();
     const url = projectName 
-      ? `${API_BASE_URL}/api/state?project=${encodeURIComponent(projectName)}`
-      : `${API_BASE_URL}/api/state`;
+      ? `${base}/api/state?project=${encodeURIComponent(projectName)}`
+      : `${base}/api/state`;
     const res = await fetch(url, { headers: getAuthHeaders() });
     if (!res.ok) return null;
     const data = await res.json();
@@ -47,7 +61,7 @@ export async function createProjectApi(data: {
   priority?: string;
 }) {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/projects`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/projects`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify(data),
@@ -61,7 +75,7 @@ export async function createProjectApi(data: {
 
 export async function deleteProjectApi(name: string) {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/projects/${encodeURIComponent(name)}`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/projects/${encodeURIComponent(name)}`, {
       method: 'DELETE',
       headers: getAuthHeaders(),
     });
@@ -83,7 +97,7 @@ export async function syncFileApi(data: {
   agent_contents?: Record<string, string>;
 }) {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/sync/file`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/sync/file`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify(data),
@@ -97,7 +111,7 @@ export async function syncFileApi(data: {
 
 export async function deleteFileApi(nodeId: string) {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/sync/file/${encodeURIComponent(nodeId)}`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/sync/file/${encodeURIComponent(nodeId)}`, {
       method: 'DELETE',
       headers: getAuthHeaders(),
     });
@@ -117,7 +131,7 @@ export async function syncConversationApi(data: {
   timestamp: string;
 }) {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/sync/conversation`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/sync/conversation`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify(data),
@@ -131,7 +145,7 @@ export async function syncConversationApi(data: {
 
 export async function deleteConversationApi(convoId: string) {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/sync/conversation/${encodeURIComponent(convoId)}`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/sync/conversation/${encodeURIComponent(convoId)}`, {
       method: 'DELETE',
       headers: getAuthHeaders(),
     });
@@ -148,7 +162,7 @@ export async function syncWorkflowApi(data: {
   edges: any[];
 }) {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/sync/workflow`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/sync/workflow`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify(data),
@@ -166,7 +180,7 @@ export async function syncAgentStateApi(data: {
   script_code: string;
 }) {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/sync/agent-state`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/sync/agent-state`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify(data),
@@ -180,7 +194,7 @@ export async function syncAgentStateApi(data: {
 
 export async function sendEventApi(action: string, folderName?: string, details?: string) {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/event`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/event`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify({ action, folderName: folderName || 'unknown', details: details || '' }),
@@ -193,7 +207,7 @@ export async function sendEventApi(action: string, folderName?: string, details?
 
 export async function sendOquironApi(body: Record<string, any>) {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/oquiron`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/oquiron`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify(body),
@@ -219,7 +233,7 @@ export async function executeCodeApi(
   timeout: number = 10
 ): Promise<CodeExecutionResponse> {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/execute/code`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/execute/code`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify({ code, language, timeout }),
@@ -259,7 +273,7 @@ export async function executeWorkflowApi(data: {
   edges: any[];
 }): Promise<WorkflowExecutionResponse> {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/workflow/execute`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/workflow/execute`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify(data),

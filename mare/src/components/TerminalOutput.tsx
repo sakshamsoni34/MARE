@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Terminal, Plus, ChevronDown, AtSign, Columns, Trash2, MoreHorizontal, Maximize, X } from 'lucide-react';
 import { useStore } from '@/store/useStore';
-import { executeCodeApi, executeWorkflowApi } from '@/lib/api';
+import { executeCodeApi, executeWorkflowApi, getApiBaseUrl, getAuthHeaders } from '@/lib/api';
 
 const TABS = ['Problems', 'Output', 'Terminal', 'Ports', 'Query Results'];
 
@@ -196,9 +196,9 @@ export default function TerminalOutput() {
       }
 
       case 'audit': {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8555';
+        const apiUrl = getApiBaseUrl();
         try {
-          const res = await fetch(`${apiUrl}/api/security/audit`);
+          const res = await fetch(`${apiUrl}/api/security/audit`, { headers: getAuthHeaders() });
           const data = await res.json();
           addTerminalLog(`
 <div class="text-xs text-gray-300 space-y-1 my-1">

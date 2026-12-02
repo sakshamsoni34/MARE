@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Code, Play, Save, X, Terminal as TerminalIcon, Shield } from 'lucide-react';
 import { useStore, Agent, FileSystemNode } from '@/store/useStore';
-import { executeCodeApi } from '@/lib/api';
+import { executeCodeApi, getApiBaseUrl, getAuthHeaders } from '@/lib/api';
 
 // Dynamically import Monaco Editor to reduce initial bundle size
 const Editor = dynamic(() => import('@monaco-editor/react'), { 
@@ -97,12 +97,12 @@ export default function CodeEditor({ agent }: CodeEditorProps) {
     setAgentRunning(agent, true);
     addTerminalLog(`> Status: <span class="text-accent-yellow">INITIALIZING ${agent.toUpperCase()}...</span>`);
 
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8555';
+    const apiUrl = getApiBaseUrl();
 
     try {
       const response = await fetch(`${apiUrl}/api/agent`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(),
         body: JSON.stringify({
           agentName: agent,
           systemPrompt: agentScripts[agent] || 'You are a helpful AI assistant.',

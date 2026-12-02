@@ -18,16 +18,18 @@ export default function SignInModal() {
       const params = new URLSearchParams(window.location.search);
       const err = params.get('error');
       if (err) {
-        setSignInModalOpen(true);
-        if (err === 'Configuration') {
-          setErrorMsg('Google OAuth is not configured in Vercel. Please sign in with your email address below.');
-        } else if (err === 'AccessDenied') {
-          setErrorMsg('Access denied. You do not have permission to sign in.');
-        } else if (err === 'OAuthSignin' || err === 'OAuthCallback') {
-          setErrorMsg('OAuth redirect error. Make sure Google Cloud Console includes the redirect URI.');
-        } else {
-          setErrorMsg(`Authentication notice: ${err}`);
-        }
+        queueMicrotask(() => {
+          setSignInModalOpen(true);
+          if (err === 'Configuration') {
+            setErrorMsg('Google OAuth is not configured in Vercel. Please sign in with your email address below.');
+          } else if (err === 'AccessDenied') {
+            setErrorMsg('Access denied. You do not have permission to sign in.');
+          } else if (err === 'OAuthSignin' || err === 'OAuthCallback') {
+            setErrorMsg('OAuth redirect error. Make sure Google Cloud Console includes the redirect URI.');
+          } else {
+            setErrorMsg(`Authentication notice: ${err}`);
+          }
+        });
         window.history.replaceState({}, '', window.location.pathname);
       }
     }
@@ -40,11 +42,22 @@ export default function SignInModal() {
       updateAgentScript('Orqion', '');
       setIsLoading(true);
       setErrorMsg('');
-      const res = await signIn('google', { callbackUrl: 'https://mare-dun-six.vercel.app' });
+
+      const providersRes = await fetch('/api/auth/providers');
+      if (providersRes.ok) {
+        const providers = await providersRes.json();
+        if (!providers?.google) {
+          setErrorMsg('Google OAuth is not configured on this deployment yet. Please sign in with your email address below.');
+          return;
+        }
+      }
+
+      const callbackUrl = typeof window !== 'undefined' ? window.location.origin : '/';
+      const res = await signIn('google', { callbackUrl });
       if (res?.error) {
         setErrorMsg('Google OAuth is not configured on Vercel yet. Please enter your email below to sign in instantly.');
       }
-    } catch (err: any) {
+    } catch {
       setErrorMsg('Google OAuth requires GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in Vercel settings. You can sign in instantly with your email below.');
     } finally {
       setIsLoading(false);

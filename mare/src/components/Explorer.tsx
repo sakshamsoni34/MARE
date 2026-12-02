@@ -80,7 +80,6 @@ export default function Explorer() {
   };
 
   const handleNewItem = (type: 'file' | 'folder') => {
-    setIsExplorerExpanded(true);
     let targetParent: string | null = selectedFolderId;
     if (targetParent) {
       const found = findNode(fileSystem, targetParent);
@@ -321,7 +320,7 @@ export default function Explorer() {
 
             {fileSystem.length === 0 && !creatingItem ? (
               <div className="flex flex-col items-center justify-center p-6 text-center text-text-tertiary gap-3 select-none">
-                <p className="text-xs">No files in "{activeProject}".</p>
+                <p className="text-xs">No files in &quot;{activeProject}&quot;.</p>
                 <div className="flex gap-2">
                   <button
                     onClick={(e) => {

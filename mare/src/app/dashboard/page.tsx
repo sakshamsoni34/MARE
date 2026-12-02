@@ -18,7 +18,7 @@ import MenuBar from '@/components/MenuBar';
 import ErrorBoundary from '@/components/ErrorBoundary';
 
 import { useStore } from '@/store/useStore';
-import { fetchState, API_BASE_URL, getAuthHeaders } from '@/lib/api';
+import { fetchState, getApiBaseUrl, getAuthHeaders } from '@/lib/api';
 
 export default function Dashboard() {
   const router = useRouter();
@@ -102,7 +102,7 @@ export default function Dashboard() {
       addTerminalLog(`> Status: <span class="text-accent-yellow">INITIALIZING ${agentToRun.toUpperCase()}...</span>`);
 
       try {
-        const response = await fetch(`${API_BASE_URL}/api/agent`, {
+        const response = await fetch(`${getApiBaseUrl()}/api/agent`, {
           method: 'POST',
           headers: getAuthHeaders(),
           body: JSON.stringify({

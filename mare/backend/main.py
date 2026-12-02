@@ -120,10 +120,19 @@ async def structured_logging_middleware(request: Request, call_next):
         )
     return response
 
+_raw_frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000").strip()
+_normalized_frontend_url = (
+    _raw_frontend_url
+    if _raw_frontend_url.startswith(("http://", "https://"))
+    else f"https://{_raw_frontend_url}"
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        os.getenv("FRONTEND_URL", "http://localhost:3000"), 
+        _normalized_frontend_url,
+        "https://mare-dun-six.vercel.app",
+        "http://localhost:3000",
         "http://127.0.0.1:3000",
         "http://localhost:3001",
         "http://127.0.0.1:3001",
